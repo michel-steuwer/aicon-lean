@@ -23,13 +23,27 @@ where
   value: t
   f : FunType ([t] ++ (ts.map ProdType) ++ [Time]) t
 
-
 structure Interconnect
   (ts : List Type)
   (r : Type)
 where
   c : FunType ts r
 
+inductive NodeOf (t : Type) : Type 1 where
+  | sensor    : Sensor t → NodeOf t
+  | action    : Action t → NodeOf t
+  | estimator : ∀ ts, Estimator t ts → NodeOf t
+
+structure Edge (t : Type) where
+  {ts  : List Type}
+  {r   : Type}
+  node         : NodeOf t
+  interconnect : Interconnect ts r
+  idx      : Fin ts.length
+  h            : ts.get idx = t  -- proof that types match
+
+structure AiconGraph where
+  edges : List (Σ t, Edge t)
 
 variable {S1 S2 S3 A1 A2 E1 E2 E3 E4 R1 R2 R3 R4 R5 R6 : Type}
 
@@ -96,22 +110,6 @@ def GraspedDrawerKinematics : Interconnect [E2, E1, E3] R5 := {
 def DrawerKinnematics : Interconnect [E4, E2, E3] R6 := {
   c := fun (_ : E4) (_ : E2) (_ : E3) => sorry
 }
-
-inductive NodeOf (t : Type) : Type 1 where
-  | sensor    : Sensor t → NodeOf t
-  | action    : Action t → NodeOf t
-  | estimator : ∀ ts, Estimator t ts → NodeOf t
-
-structure Edge (t : Type) where
-  {ts  : List Type}
-  {r   : Type}
-  node         : NodeOf t
-  interconnect : Interconnect ts r
-  idx      : Fin ts.length
-  h            : ts.get idx = t  -- proof that types match
-
-structure AiconGraph where
-  edges : List (Σ t, Edge t)
 
 def myGraph : AiconGraph := {
   edges := [
