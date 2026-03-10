@@ -1,0 +1,10 @@
+name = "aicon-lean"
+version = "0.1.0"
+defaultTargets = ["aicon-lean"]
+
+[[lean_lib]]
+name = "AiconLean"
+
+[[lean_exe]]
+name = "aicon-lean"
+root = "Main"
